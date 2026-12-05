@@ -4,6 +4,13 @@ on:
   push:
     branches:
       - "**"
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  IOS_DESTINATION: "platform=iOS Simulator,name=iPhone 17 Pro,OS=latest"
 
 jobs:
   test:
@@ -13,9 +20,9 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@v1.1
         with:
           xcode-version: "26"
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: Run Test
-        run: set -o pipefail && xcodebuild -scheme Verge-Package test -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.0' -skipMacroValidation -skipPackagePluginValidation | xcbeautify
+        run: set -o pipefail && xcodebuild -scheme Verge-Package test -destination "$IOS_DESTINATION" -skipMacroValidation -skipPackagePluginValidation | xcbeautify
 
   ui-test:
     runs-on: macos-15
@@ -27,12 +34,20 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@v1.1
         with:
           xcode-version: "26"
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
         with:
           install: true
           cache: true
           experimental: true
       - run: tuist install
-      - run: tuist generate --no-open
-      - run: tuist test
+      - name: Run UI Tests
+        run: >
+          tuist test --result-bundle-path "$RUNNER_TEMP/Development.xcresult" --
+          -destination "$IOS_DESTINATION"
+          -parallel-testing-enabled NO
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ui-test-results
+          path: ${{ runner.temp }}/Development.xcresult
