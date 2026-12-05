@@ -22,7 +22,10 @@ jobs:
           xcode-version: "26"
       - uses: actions/checkout@v4
       - name: Run Test
-        run: set -o pipefail && xcodebuild -scheme Verge-Package test -destination "$IOS_DESTINATION" -skipMacroValidation -skipPackagePluginValidation | xcbeautify
+        run: |
+          set -o pipefail
+          xcodebuild -scheme Verge-Package test -destination "$IOS_DESTINATION" \
+            -IDEPackageEnablePrebuilts=NO -skipMacroValidation -skipPackagePluginValidation | xcbeautify
 
   ui-test:
     runs-on: macos-15
