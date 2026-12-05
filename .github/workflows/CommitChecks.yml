@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  IOS_DESTINATION: "platform=iOS Simulator,name=iPhone 17 Pro,OS=latest"
+  IOS_DEVICE: iPhone 17 Pro
 
 jobs:
   test:
@@ -24,7 +24,7 @@ jobs:
       - name: Run Test
         run: |
           set -o pipefail
-          xcodebuild -scheme Verge-Package test -destination "$IOS_DESTINATION" \
+          xcodebuild -scheme Verge-Package test -destination "platform=iOS Simulator,name=$IOS_DEVICE,OS=latest" \
             -IDEPackageEnablePrebuilts=NO -skipMacroValidation -skipPackagePluginValidation | xcbeautify
 
   ui-test:
@@ -38,6 +38,18 @@ jobs:
         with:
           xcode-version: "26"
       - uses: actions/checkout@v4
+      - name: Boot UI test simulator
+        id: simulator
+        run: |
+          devices=$(xcrun simctl list devices available -j)
+          simulator=$(jq -er --arg name "$IOS_DEVICE" '
+            .devices | to_entries
+            | map(select(.key | startswith("com.apple.CoreSimulator.SimRuntime.iOS-")))
+            | sort_by(.key | split("-")[1:] | map(tonumber))
+            | reverse | map(.value[] | select(.name == $name)) | .[0].udid
+          ' <<< "$devices")
+          xcrun simctl bootstatus "$simulator" -b
+          echo "id=$simulator" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@v2
         with:
           install: true
@@ -45,9 +57,11 @@ jobs:
           experimental: true
       - run: tuist install
       - name: Run UI Tests
+        env:
+          SIMULATOR_ID: ${{ steps.simulator.outputs.id }}
         run: >
           tuist test --result-bundle-path "$RUNNER_TEMP/Development.xcresult" --
-          -destination "$IOS_DESTINATION"
+          -destination "platform=iOS Simulator,id=$SIMULATOR_ID"
           -parallel-testing-enabled NO
       - uses: actions/upload-artifact@v4
         if: failure()
