@@ -61,9 +61,8 @@ struct BookVergeTaskManager: View, PreviewProvider {
     func fetchOverride(token: String) {
       Task {
         let ref = await store.taskManager.task(
-          label: token,
           key: .init(_Key.self),
-          mode: .dropCurrent
+          mode: .cancelExisting
         ) {
           await networking(token: token)
         }
@@ -82,9 +81,8 @@ struct BookVergeTaskManager: View, PreviewProvider {
     func fetch(token: String) {
       Task {
         let ref = await store.taskManager.task(
-          label: token,
           key: .init(_Key.self),
-          mode: .waitInCurrent
+          mode: .waitForExisting
         ) {
           await networking(token: token)
         }
