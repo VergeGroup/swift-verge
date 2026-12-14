@@ -395,7 +395,7 @@ extension Store {
   @discardableResult
   public func task<Return>(
     key: ConcurrencyTaskManager.TaskKey = .distinct(),
-    mode: ConcurrencyTaskManager.TaskManager.Mode = .dropCurrent,
+    mode: some ConcurrencyTaskManager.TaskMode = .cancelExisting,
     priority: TaskPriority = .userInitiated,
     @_inheritActorContext _ action: @Sendable @escaping () async throws -> Return
   ) -> Task<Return, Error> {
@@ -420,7 +420,7 @@ extension Store {
   @discardableResult
   public func taskDetached<Return>(
     key: ConcurrencyTaskManager.TaskKey = .distinct(),
-    mode: ConcurrencyTaskManager.TaskManager.Mode = .dropCurrent,
+    mode: some ConcurrencyTaskManager.TaskMode = .cancelExisting,
     priority: TaskPriority = .userInitiated,
     _ action: @Sendable @escaping () async throws -> Return
   ) -> Task<Return, Error> {

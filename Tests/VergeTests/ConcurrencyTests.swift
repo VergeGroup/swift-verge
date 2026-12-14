@@ -15,6 +15,23 @@ import os.lock
 @available(iOS 13, *)
 final class ConcurrencyTests: XCTestCase {
 
+  func testStoreTaskModes() async throws {
+    let store = Verge.Store<DemoState, Never>(initialState: .init(), logger: nil)
+    let (stream, gate) = AsyncStream<Void>.makeStream()
+    defer { gate.finish() }
+    let first = store.task(key: "load") {
+      for await _ in stream {}
+    }
+    let queued = store.taskDetached(key: "load", mode: .waitForExisting) { 2 }
+    XCTAssertEqual(store.taskManager.count(query: .key("load")), 2)
+
+    let replacement = store.task(key: "load") { 3 }
+    XCTAssertTrue(first.isCancelled)
+    XCTAssertTrue(queued.isCancelled)
+    let result = try await replacement.value
+    XCTAssertEqual(result, 3)
+  }
+
   func testOrderOfEvents() {
     RuntimeSanitizer.global.isSanitizerStateReceivingByCorrectOrder = true
     RuntimeSanitizer.global.onDidFindRuntimeError = { error in

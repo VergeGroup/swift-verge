@@ -355,11 +355,11 @@ store.task {
 
 TaskManager also enables you to manage tasks based on keys and modes. You can assign a unique key to each task and specify a mode for its execution. This allows you to control the execution behavior of tasks based on their keys.
 
-For example, you can use the `.dropCurrent` mode to drop any currently running tasks with the same key and run the new task immediately:
+By default, `store.task` and `store.taskDetached` use `.cancelExisting`. This requests cancellation of existing tasks with the same key and starts the new task immediately.
 
 ```swift
-store.task(key: .init("MyOperation"), mode: .dropCurrent) {
-  //
+store.task(key: "MyOperation", mode: .cancelExisting) {
+  await runMyOperation()
 }
 ```
 

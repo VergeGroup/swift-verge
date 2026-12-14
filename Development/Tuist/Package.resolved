@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/VergeGroup/swift-concurrency-task-manager",
       "state" : {
-        "revision" : "340cf14e0282977deeeb436605d1810ce4f4fbc9",
-        "version" : "1.4.0"
+        "revision" : "2e9ad7f95b79b078eb5749abe6510692f2d33513",
+        "version" : "4.0.0"
       }
     },
     {
