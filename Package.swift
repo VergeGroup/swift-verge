@@ -28,9 +28,7 @@ let package = Package(
     .package(url: "https://github.com/VergeGroup/swift-macro-state-struct", from: "3.0.0"),
 
     /// for testing
-    .package(url: "https://github.com/nalexn/ViewInspector.git", from: "0.10.0"),
     .package(url: "https://github.com/swiftlang/swift-syntax.git", "600.0.0"..<"606.0.0"),
-    .package(url: "https://github.com/pointfreeco/swift-macro-testing.git", from: "0.2.1")
   ],
   targets: [
 
@@ -69,7 +67,6 @@ let package = Package(
       dependencies: [
         "Verge",
         .product(name: "Normalization", package: "Normalization"),
-        .product(name: "HashTreeCollections", package: "swift-collections"),
       ]
     ),
     .target(
@@ -90,7 +87,7 @@ let package = Package(
     ),
     .testTarget(
       name: "VergeTests",
-      dependencies: ["Verge", "ViewInspector"],
+      dependencies: ["Verge"],
       swiftSettings: [
         .enableExperimentalFeature("StrictConcurrency")
       ]
@@ -104,7 +101,6 @@ let package = Package(
       dependencies: [
         "VergeMacrosPlugin",
         .product(name: "SwiftSyntaxMacrosTestSupport", package: "swift-syntax"),
-        .product(name: "MacroTesting", package: "swift-macro-testing"),
       ]),
   ],
   swiftLanguageModes: [.v6]
