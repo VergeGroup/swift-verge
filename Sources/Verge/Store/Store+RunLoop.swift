@@ -104,7 +104,6 @@ private struct Content: View {
   let store = Store<_, Never>(initialState: StoreState())
 
   @State var subscription: VergeAnyCancellable?
-  @State var timer: Timer?
 
   var body: some View {
     VStack {
