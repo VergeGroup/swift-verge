@@ -7,13 +7,7 @@ public var _verge_signpost_enabled = ProcessInfo.processInfo.environment["VERGE_
 @usableFromInline
 enum SignpostConstants {
   @usableFromInline
-  static let performanceLog = { () -> OSLog in
-    if #available(iOSApplicationExtension 13.0, *) {
-      return OSLog(subsystem: "lib.verge", category: "performance")
-    } else {
-      return OSLog(subsystem: "lib.verge", category: "performance")
-    }
-  }()
+  static let performanceLog = OSLog(subsystem: "lib.verge", category: "performance")
   @usableFromInline
   static let pointOfInterestLog = OSLog(subsystem: "lib.verge", category: .pointsOfInterest)
 }
