@@ -138,10 +138,6 @@ public final class DynamicPropertyStorage {
     func synchronized_setValue(_ value: T, for key: String) {
       rawStorage[key] = value
     }
-
-    func synchronized_removeValue(for key: String) {
-      rawStorage.removeValue(forKey: key)
-    }
   }
 
   struct CodeLocation: Hashable {

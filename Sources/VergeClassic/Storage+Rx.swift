@@ -12,7 +12,6 @@ import VergeRx
 extension Storage: ReactiveCompatible {}
 
 nonisolated(unsafe) private var storage_subject: Void?
-nonisolated(unsafe) private var storage_diposeBag: Void?
 
 extension ReadonlyStorage {
   
