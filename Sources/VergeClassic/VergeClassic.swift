@@ -26,12 +26,6 @@ public protocol VergeLogging {
   func didMutate(name: String, description: String, file: StaticString, function: StaticString, line: UInt, on verge: AnyVergeType)
 }
 
-extension VergeLogging {
-  static func empty() -> EmptyVergeLogger {
-    return .init()
-  }
-}
-
 public struct EmptyVergeLogger : VergeLogging {
 
   public init() {}

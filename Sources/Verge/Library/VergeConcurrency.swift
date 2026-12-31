@@ -336,11 +336,6 @@ public enum VergeConcurrency {
 #endif
     
     typealias PlatformLock = UnsafeMutablePointer<Primitive>
-    let platformLock: PlatformLock
-    
-    private init(_ platformLock: PlatformLock) {
-      self.platformLock = platformLock
-    }
     
     fileprivate static func initialize(_ platformLock: PlatformLock) {
 #if canImport(Darwin)
@@ -386,46 +381,6 @@ public enum VergeConcurrency {
 #else
 #error("Unsupported platform")
 #endif
-    }
-    
-    static func allocate() -> Lock {
-      let platformLock = PlatformLock.allocate(capacity: 1)
-      initialize(platformLock)
-      return Lock(platformLock)
-    }
-    
-    func deinitialize() {
-      Lock.deinitialize(platformLock)
-      platformLock.deallocate()
-    }
-    
-    func lock() {
-      Lock.lock(platformLock)
-    }
-    
-    func unlock() {
-      Lock.unlock(platformLock)
-    }
-    
-    /// Acquire the lock for the duration of the given block.
-    ///
-    /// This convenience method should be preferred to `lock` and `unlock` in
-    /// most situations, as it ensures that the lock will be released regardless
-    /// of how `body` exits.
-    ///
-    /// - Parameter body: The block to execute while holding the lock.
-    /// - Returns: The value returned by the block.
-    func withLock<T>(_ body: () throws -> T) rethrows -> T {
-      self.lock()
-      defer {
-        self.unlock()
-      }
-      return try body()
-    }
-    
-    // specialise Void return (for performance)
-    func withLockVoid(_ body: () throws -> Void) rethrows -> Void {
-      try self.withLock(body)
     }
   }
 

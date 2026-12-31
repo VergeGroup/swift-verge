@@ -114,18 +114,6 @@ public struct ImmediateMainActorTargetQueue: Sendable, MainActorTargetQueueType 
   
 }
 
-private enum StaticMember {
-
-  static let serialBackgroundDispatchQueue: DispatchQueue = .init(
-    label: "org.verge.background",
-    qos: .default,
-    attributes: [],
-    autoreleaseFrequency: .workItem,
-    target: nil
-  )
-
-}
-
 extension TargetQueueType where Self == Queues.Passthrough  {
 
   /// Returns a instance that never dispatches.
